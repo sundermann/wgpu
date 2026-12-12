@@ -96,6 +96,13 @@ enum SrgbFrameBufferKind {
     Khr,
 }
 
+// webOS TV uses Rust's soft-float ARM Linux target.
+const WEBOS: bool = cfg!(all(
+    target_os = "linux",
+    target_arch = "arm",
+    target_abi = "eabi"
+));
+
 /// Choose GLES framebuffer configuration.
 fn choose_config(
     egl: &EglInstance,
@@ -159,13 +166,17 @@ fn choose_config(
                     // but also on Angle.
                     log::info!("EGL says it can present to the window but not natively",);
                 }
-                // Android emulator can't natively present either.
-                let tier_threshold =
-                    if cfg!(target_os = "android") || cfg!(windows) || cfg!(target_env = "ohos") {
-                        1
-                    } else {
-                        2
-                    };
+                // Like the Android emulator, LG's Wayland driver supports
+                // EGL_WINDOW_BIT without EGL_NATIVE_RENDERABLE.
+                let tier_threshold = if cfg!(target_os = "android")
+                    || cfg!(windows)
+                    || cfg!(target_env = "ohos")
+                    || WEBOS
+                {
+                    1
+                } else {
+                    2
+                };
                 return Ok((config, tier_max >= tier_threshold));
             }
             Ok(None) => {
