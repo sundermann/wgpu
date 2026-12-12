@@ -1406,6 +1406,8 @@ impl crate::Surface for Surface {
                         target_os = "macos",
                         target_env = "ohos"
                     )) || cfg!(windows)
+                        // LG's driver needs a back buffer to release Wayland buffers.
+                        || (WEBOS && self.wsi.kind == WindowKind::Wayland)
                         || self.wsi.kind == WindowKind::AngleX11
                     {
                         khronos_egl::BACK_BUFFER
